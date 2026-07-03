@@ -1,136 +1,160 @@
-# ChromaticAI
+# 🎨 ChromaticAI
 
-ChromaticAI is a production-ready personal color analysis and clothing recommendation application. Instead of relying on rigid, pre-defined fashion lookup tables, ChromaticAI uses computer vision, facial photometry, and color science to analyze a user's unique skin tone, hair, and eye colors, recommending clothing colors that maximize complexion brightness and harmony.
+> **Scientific Personal Color Analysis & Outfit Simulation Engine**
 
----
+[![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Next.js](https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=nextdotjs&logoColor=white)](https://nextjs.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://www.docker.com)
+[![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](LICENSE)
 
-## Technical Stack & Architecture
-
-### Backend (Python FastAPI)
-* **API Framework**: FastAPI for high-performance stateless endpoints.
-* **Computer Vision & Face Parsing**: MediaPipe Face Mesh (478-landmark refined model) for face silhouette masking and precise iris coordinate extraction.
-* **Color Conversions & Photometry**: OpenCV and `scikit-image` for translations between RGB, HSV, CIELAB, and XYZ color spaces.
-* **Image Segmentation**: Automatic GrabCut segmentation initialized by facial landmarks to isolate clothing.
-* **Recoloring Engine**: Realistic CIELAB color space recoloring (preserving clothing texture, shadows, and folds by shifting $a^*, b^*$ and adjusting relative lightness $L^*$).
-* **Report Generation**: Vector-based PDF report generation using `reportlab`.
-
-### Frontend (Next.js & React)
-* **Core Framework**: Next.js 15 (App Router) with TypeScript.
-* **Styling**: Tailwind CSS for rich modern aesthetics and responsive layouts.
-* **Data Visualization**: Recharts for interactive plotting of facial lightness and chroma profiles.
-* **Interactive UI**: Components for webcam capture, color-space mapping (circular conic gradients), and side-by-side outfit previewing.
+ChromaticAI is a production-ready web application that recommends the best clothing color palettes for individuals using computer vision, skin photometry, and color science instead of rigid, arbitrary rules. By uploading a portrait, the application isolates the user's features, computes skin warmth indexes, and models shirt previews in recommended shades.
 
 ---
 
-## Scientific Color Methodology
+## 🚀 Key Features
 
-ChromaticAI computes color recommendations using objective metrics rather than arbitrary fashion advice:
-1. **Undertone Estimation (Warm / Cool / Neutral)**: Calculated using the Individual Typology Angle (ITA) and LCH Hue angle $h^\circ = \arctan2(b^*, a^*)$. Warm complexions exhibit positive $b^*$ values (yellow-golden) and higher hue angles, whereas cool complexions feature higher $a^*$ values (pink-red) and lower hue angles.
-2. **Skin Brightness**: Quantified using the CIELAB lightness coordinate ($L^* \in [0, 100]$).
-3. **Skin Chroma**: Quantified by $C^* = \sqrt{a^{*2} + b^{*2}}$, representing the saturation/clarity of the complexion.
-4. **Facial Contrast**: Measured as a standardized Michelson contrast of lightness values ($L^*$) between the skin, hair, and eyes. High-contrast features trigger recommendations for clear, saturated colors, whereas low-contrast features recommend muted, blended seasonal palettes.
-5. **Luminosity Enhancement**: The scoring model penalizes clothing colors whose lightness value ($L^*$) is too close to the user's skin lightness to prevent "washout" effects.
-6. **Color Distance Penalty**: The engine computes the CIEDE76 distance ($\Delta E$) between candidate colors and the user's skin. Colors with a $\Delta E < 18.0$ are classified as "Colors to Avoid" (nude/blending silhouette).
-7. **Harmonic Match**: A complementary bonus is applied to colors opposite to the user's iris hue ($180^\circ$ difference on the color wheel) to make the eyes stand out, and an analogous bonus coordinates clothing with hair hue.
+* **🔬 Computer Vision Feature Isolation**: Auto-detects the face, extracts cheek and forehead skin regions, locates eye centers to sample the iris color, and targets hair pixels using OpenCV.
+* **🌡️ Multi-Space Color Conversion**: Translates RGB values into HSV (hue angles), XYZ, and CIELAB ($L^*, a^*, b^*$) coordinates for precise photometric analysis.
+* **📊 12-Season Classification**: Leverages flow color theory (4 broad seasons subdivided into 12 detailed profiles, e.g., *Deep Autumn*, *Cool Winter*, *Light Spring*) to determine color compatibility.
+* **🧥 Realistic Outfit Simulator**: Uses GrabCut image segmentation and CIELAB color space shifting to recolor the user's shirt, preserving fabric textures, shadows, folds, and details.
+* **⚖️ Scientific Scoring Model**: Evaluates candidate colors in a 160+ color database using:
+  - Undertone/temperature harmony (Warm vs Cool)
+  - Chroma alignment (Bright vs Muted)
+  - Contrast matching (Michelson Lightness index)
+  - Color pop (complementary iris pairing)
+  - Washout & Nude penalties ($\Delta E < 18.0$)
+* **📈 Rich Visualizations**: Displays color space distributions on a 360° circular wheel and plots facial lightness/chroma values via interactive Recharts.
+* **📄 Downloadable PDF Reports**: Generates in-memory vector PDFs containing personalized color swatches and scientific summaries.
 
 ---
 
-## Folder Structure
+## 🧪 Scientific Formulas Applied
+
+### 1. Individual Typology Angle (ITA)
+Used in skin dermatology to categorize skin color from very light to dark, computed from CIELAB $L^*$ and $b^*$:
+$$\text{ITA} = \arctan\left(\frac{L^* - 50}{b^*}\right) \times \frac{180}{\pi}$$
+
+### 2. Facial Contrast
+Evaluates value contrast between skin ($L^*_s$), hair ($L^*_h$), and eyes ($L^*_e$) using a normalized contrast range:
+$$\text{Contrast} = \frac{\max(L^*_s, L^*_h, L^*_e) - \min(L^*_s, L^*_h, L^*_e)}{100.0}$$
+
+### 3. CIELAB Color Distance (CIE76)
+Computes color distance ($\Delta E$) to prevent recommending clothes that blend too closely with the skin (preventing the "nude washout" effect):
+$$\Delta E = \sqrt{(L^*_c - L^*_s)^2 + (a^*_c - a^*_s)^2 + (b^*_c - b^*_s)^2}$$
+*(Penalties are applied if $\Delta E < 18.0$)*
+
+---
+
+## 📁 Repository Structure
 
 ```
 Colorimeter/
 ├── backend/
 │   ├── app/
 │   │   ├── color_engine/
-│   │   │   ├── __init__.py
-│   │   │   ├── analyzer.py   # CV, MediaPipe skin/hair/eye color extraction
+│   │   │   ├── analyzer.py   # OpenCV face, eye, and skin parser
 │   │   │   ├── database.py   # 160+ clothing color database
-│   │   │   ├── report.py     # PDF Report generator
-│   │   │   ├── scoring.py    # Color scoring algorithms
-│   │   │   └── simulator.py  # GrabCut and CIELAB recoloring engine
-│   │   ├── __init__.py
-│   │   └── main.py           # FastAPI application & router endpoints
+│   │   │   ├── report.py     # reportlab PDF report compiler
+│   │   │   ├── scoring.py    # Science-based scoring algorithms
+│   │   │   └── simulator.py  # GrabCut shirt segmenter and recolorer
+│   │   └── main.py           # FastAPI routes (/analyze, /recolor, /report)
 │   ├── tests/
-│   │   └── test_color_engine.py  # Unit tests
+│   │   └── test_color_engine.py  # Backend pytest unit tests
 │   ├── Dockerfile
 │   └── requirements.txt
 ├── frontend/
 │   ├── src/
 │   │   ├── app/
-│   │   │   ├── layout.tsx
-│   │   │   └── page.tsx      # Main state controller page
+│   │   │   ├── layout.tsx    # Next.js layout metadata
+│   │   │   └── page.tsx      # Main state manager and dashboard
 │   │   └── components/
-│   │       ├── ColorWheel.tsx      # Vector circular conic color wheel
-│   │       ├── ImageUploader.tsx   # Drag-and-drop & Webcam stream handler
-│   │       ├── MetricsDashboard.tsx # Recharts bar charts
-│   │       └── OutfitSimulator.tsx  # Side-by-side cached shirt recolor view
-│   ├── Dockerfile
-│   └── package.json
+│   │       ├── ColorWheel.tsx      # Angular conic-gradient wheel
+│   │       ├── ImageUploader.tsx   # Drag-drop & Webcam stream handler
+│   │       ├── MetricsDashboard.tsx # Recharts photometry visualizer
+│   │       └── OutfitSimulator.tsx  # Side-by-side comparison pre-viewer
+│   └── Dockerfile
 ├── .github/
 │   └── workflows/
-│       └── ci.yml            # GitHub Actions CI pipeline
-├── docker-compose.yml        # Service orchestration file
+│       └── ci.yml            # CI test and compilation pipeline
+├── docker-compose.yml        # Orchestration file
 └── README.md
 ```
 
 ---
 
-## Installation & Local Execution
+## 🛠️ How to Run & Use the Application
 
-### Option 1: Quick Start via Docker Compose (Recommended)
-Orchestrates both frontend and backend automatically.
-Ensure you have Docker and Docker Compose installed:
+### 🐳 Quick Start: Running via Docker Compose (Recommended)
 
-```bash
-# Clone the repository
-git clone https://github.com/your-username/ChromaticAI.git
-cd ChromaticAI
+Docker Compose automatically spins up the Python FastAPI server and the Next.js frontend, handling environment variables and container port mappings.
 
-# Spin up the containers
-docker-compose up --build
-```
-* **Frontend Web Application**: [http://localhost:3000](http://localhost:3000)
-* **Backend API Documentation**: [http://localhost:8000/docs](http://localhost:8000/docs)
+1. Ensure **Docker** and **Docker Compose** are installed and running.
+2. In the project root directory, run:
+   ```bash
+   docker-compose up --build
+   ```
+3. Once the build finishes:
+   - **Frontend Dashboard**: Access [http://localhost:3000](http://localhost:3000)
+   - **Backend API Docs**: Access [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ---
 
-### Option 2: Running Services Manually
+### 💻 Option 2: Running Services Locally (Manual Setup)
 
-#### Backend setup:
-1. Ensure Python 3.10+ is installed.
-2. Install dependencies:
+#### 1. Running the Backend (FastAPI)
+1. Navigate to the `backend` folder:
    ```bash
    cd backend
+   ```
+2. Create and activate a Python virtual environment:
+   ```bash
+   # On Windows
+   python -m venv venv
+   .\venv\Scripts\activate
+   
+   # On macOS/Linux
+   python3 -m venv venv
+   source venv/bin/activate
+   ```
+3. Install dependencies:
+   ```bash
    pip install -r requirements.txt
    ```
-3. Start the FastAPI development server:
+4. Run the development server:
    ```bash
    uvicorn app.main:app --reload --port 8000
    ```
+   The backend API will be available at `http://localhost:8000`.
 
-#### Frontend setup:
-1. Ensure Node.js 18+ is installed.
-2. Install dependencies:
+#### 2. Running the Frontend (Next.js)
+1. Navigate to the `frontend` folder:
    ```bash
-   cd frontend
+   cd ../frontend
+   ```
+2. Install npm packages:
+   ```bash
    npm install
    ```
 3. Start the Next.js development server:
    ```bash
    npm run dev
    ```
-   Open [http://localhost:3000](http://localhost:3000) in your browser.
+   Open your browser and navigate to [http://localhost:3000](http://localhost:3000).
 
 ---
 
-## Running Unit Tests
-Backend tests cover color conversions, database attributes, and the color scoring engine:
+## 🧪 Running Unit Tests
+
+The backend test suite covers color space conversions, database counts, and scoring accuracy. Run them using pytest in the activated virtual environment:
+
 ```bash
 cd backend
-pytest
+python -m pytest
 ```
 
 ---
 
-## LICENSE
-This project is licensed under the MIT License - see the LICENSE file for details.
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
